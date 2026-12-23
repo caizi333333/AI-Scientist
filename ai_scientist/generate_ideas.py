@@ -1,4 +1,5 @@
 import json
+import re
 import os
 import os.path as osp
 import time
@@ -343,6 +344,18 @@ def search_for_papers(query, result_limit=10, engine="semanticscholar") -> Union
                 abstract=abstract,
                 citationCount=work["cited_by_count"],
             )
+            # OpenAlex has no BibTeX, so build one for the writeup's citation step.
+            last_name = authors_list[0].split()[-1] if authors_list else "anon"
+            first_word = (title or "untitled").split()[0]
+            key = re.sub(r"[^A-Za-z0-9]", "", f"{last_name}{work['publication_year']}{first_word}").lower()
+            paper["citationStyles"] = {
+                "bibtex": f"@article{{{key},\n"
+                f" title = {{{title}}},\n"
+                f" author = {{{' and '.join(authors_list)}}},\n"
+                f" journal = {{{venue}}},\n"
+                f" year = {{{work['publication_year']}}}\n"
+                f"}}"
+            }
             return paper
 
         works: List[Dict] = Works().search(query).get(per_page=result_limit)
