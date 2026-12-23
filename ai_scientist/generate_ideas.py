@@ -352,7 +352,12 @@ def search_for_papers(query, result_limit=10, engine="semanticscholar") -> Union
             key = re.sub(r"[^A-Za-z0-9]", "", f"{last_name}{work['publication_year']}{first_word}").lower() + work_id
 
             def tex(text):
-                return re.sub(r"([&%#$_])", r"\\\1", str(text))
+                # Escape special characters outside $...$ so inline math in titles still renders.
+                parts = re.split(r"(\$[^$]+\$)", str(text))
+                return "".join(
+                    part if i % 2 else re.sub(r"([&%#$_])", r"\\\1", part)
+                    for i, part in enumerate(parts)
+                )
 
             paper["citationStyles"] = {
                 "bibtex": f"@article{{{key},\n"
