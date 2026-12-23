@@ -347,7 +347,9 @@ def search_for_papers(query, result_limit=10, engine="semanticscholar") -> Union
             # OpenAlex has no BibTeX, so build one for the writeup's citation step.
             last_name = authors_list[0].split()[-1] if authors_list else "anon"
             first_word = (title or "untitled").split()[0]
-            key = re.sub(r"[^A-Za-z0-9]", "", f"{last_name}{work['publication_year']}{first_word}").lower()
+            # The OpenAlex id keeps keys distinct from the hand-written entries in the templates.
+            work_id = work["id"].rsplit("/", 1)[-1]
+            key = re.sub(r"[^A-Za-z0-9]", "", f"{last_name}{work['publication_year']}{first_word}").lower() + work_id
             paper["citationStyles"] = {
                 "bibtex": f"@article{{{key},\n"
                 f" title = {{{title}}},\n"
