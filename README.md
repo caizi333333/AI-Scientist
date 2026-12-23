@@ -132,6 +132,8 @@ We support Google Gemini models (e.g., "gemini-1.5-flash", "gemini-1.5-pro") via
 export GEMINI_API_KEY="YOUR GEMINI API KEY"
 ```
 
+Newer Gemini models (`gemini-2.5-flash`, `gemini-3-flash-preview`, `gemini-3.1-pro-preview`, `gemini-3.5-flash`, `gemini-3.8-flash`) are also supported. To run on a Google Colab GPU, open [`notebooks/ai_scientist_colab.ipynb`](notebooks/ai_scientist_colab.ipynb) in Colab and store `GEMINI_API_KEY` in Colab Secrets.
+
 #### Semantic Scholar API (Literature Search)
 
 Our code can also optionally use a Semantic Scholar API Key (`S2_API_KEY`) for higher throughput [if you have one](https://www.semanticscholar.org/product/api), though it should work without it in principle. If you have problems with Semantic Scholar, you can skip the literature search and citation phases of paper generation.
