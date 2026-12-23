@@ -350,11 +350,15 @@ def search_for_papers(query, result_limit=10, engine="semanticscholar") -> Union
             # The OpenAlex id keeps keys distinct from the hand-written entries in the templates.
             work_id = work["id"].rsplit("/", 1)[-1]
             key = re.sub(r"[^A-Za-z0-9]", "", f"{last_name}{work['publication_year']}{first_word}").lower() + work_id
+
+            def tex(text):
+                return re.sub(r"([&%#$_])", r"\\\1", str(text))
+
             paper["citationStyles"] = {
                 "bibtex": f"@article{{{key},\n"
-                f" title = {{{title}}},\n"
-                f" author = {{{' and '.join(authors_list)}}},\n"
-                f" journal = {{{venue}}},\n"
+                f" title = {{{tex(title)}}},\n"
+                f" author = {{{tex(' and '.join(authors_list))}}},\n"
+                f" journal = {{{tex(venue)}}},\n"
                 f" year = {{{work['publication_year']}}}\n"
                 f"}}"
             }
