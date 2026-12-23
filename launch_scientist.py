@@ -265,14 +265,19 @@ def do_idea(
 
         print_time()
         print(f"*Starting Review*")
+        # Reviews use GPT-4o as in the paper; Gemini-only setups review with their own model.
+        if "gemini" in model and not os.environ.get("OPENAI_API_KEY"):
+            review_model, review_client = client_model, client
+        else:
+            review_model, review_client = "gpt-4o-2024-05-13", openai.OpenAI()
         ## REVIEW PAPER
         if writeup == "latex":
             try:
                 paper_text = load_paper(f"{folder_name}/{idea['Name']}.pdf")
                 review = perform_review(
                     paper_text,
-                    model="gpt-4o-2024-05-13",
-                    client=openai.OpenAI(),
+                    model=review_model,
+                    client=review_client,
                     num_reflections=5,
                     num_fs_examples=1,
                     num_reviews_ensemble=5,
@@ -297,8 +302,8 @@ def do_idea(
                 paper_text = load_paper(f"{folder_name}/{idea['Name']}_improved.pdf")
                 review = perform_review(
                     paper_text,
-                    model="gpt-4o-2024-05-13",
-                    client=openai.OpenAI(),
+                    model=review_model,
+                    client=review_client,
                     num_reflections=5,
                     num_fs_examples=1,
                     num_reviews_ensemble=5,
