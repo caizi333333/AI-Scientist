@@ -9,6 +9,8 @@ import google.generativeai as genai
 from google.generativeai.types import GenerationConfig
 
 MAX_NUM_TOKENS = 4096
+# Gemini 2.5+ models count thinking tokens against max_tokens, so leave room for them.
+GEMINI_MAX_NUM_TOKENS = 32768
 
 AVAILABLE_LLMS = [
     # Anthropic models
@@ -59,6 +61,11 @@ AVAILABLE_LLMS = [
     "gemini-2.0-flash-thinking-exp-01-21",
     "gemini-2.5-pro-preview-03-25",
     "gemini-2.5-pro-exp-03-25",
+    "gemini-2.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-3.1-pro-preview",
+    "gemini-3.5-flash",
+    "gemini-3.8-flash",
 ]
 
 
@@ -266,7 +273,7 @@ def get_response_from_llm(
                 *new_msg_history,
             ],
             temperature=temperature,
-            max_tokens=MAX_NUM_TOKENS,
+            max_tokens=GEMINI_MAX_NUM_TOKENS,
             n=1,
         )
         content = response.choices[0].message.content
